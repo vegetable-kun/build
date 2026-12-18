@@ -11,5 +11,5 @@ jobs:
         with:
           armbian_token: ${{ secrets.GITHUB_TOKEN }}
           armbian_target: "build"          # 对应 BUILD_ONLY=kernel/build
-          armbian_kernel_branch: "edge"     # 对应 BRANCH=edge，即 Linux 7.3
+          armbian_kernel_branch: "current"     # 对应 BRANCH=edge，即 Linux 7.3
           armbian_board: "lckfb-taishanpi"  # 指定泰山派板卡
