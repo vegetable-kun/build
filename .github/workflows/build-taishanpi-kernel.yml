@@ -1,15 +1,30 @@
-name: Build TaishanPi Kernel 7.3
+name: Build TaishanPi Kernel (Branch Selectable)
 
 on:
-  workflow_dispatch: # 仅允许手动触发
+  workflow_dispatch:
+    inputs:
+      kernel_branch:
+        description: '选择要构建的 Armbian 内核分支'
+        required: true
+        default: 'current'
+        type: choice
+        options:
+          - current      # 推荐：主线稳定 LTS 内核 (6.18.x)
+          - edge         # 前沿：追踪最新主线内核 (7.3.x)
+          - vendor       # 厂商 BSP 内核，对板载外设支持最全 (6.1.x)
+          - bleedingedge # 实验性：追踪主线 RC 候选版 (7.4-rc)
+          # - legacy     # 旧稳定版，通常无需考虑；如需可取消注释
 
 jobs:
   build-kernel:
-    runs-on: ubuntu-24.04-arm # 关键：必须使用 ARM64 Runner 进行原生编译
+    runs-on: ubuntu-24.04-arm
     steps:
-      - uses: armbian/build@main
+      - name: Build kernel via Armbian Action
+        uses: armbian/build@main
         with:
           armbian_token: ${{ secrets.GITHUB_TOKEN }}
-          armbian_target: "build"          # 对应 BUILD_ONLY=kernel/build
-          armbian_kernel_branch: "current"     # 对应 BRANCH=edge，即 Linux 7.3
-          armbian_board: "lckfb-taishanpi"  # 指定泰山派板卡
+          armbian_target: "build"               # 构建完整系统镜像；若只想要内核包，改为 "kernel"
+          armbian_kernel_branch: ${{ inputs.kernel_branch }}  # 引用下拉选择的值
+          armbian_board: "lckfb-taishanpi"
+          # 如需固定 Ubuntu/Debian 底包，可加下面这一行；不填则使用 Armbian 默认值
+          # armbian_release: "noble"            # 可选：noble / trixie / resolute 等
